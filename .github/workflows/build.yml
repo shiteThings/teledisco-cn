@@ -71,8 +71,12 @@ jobs:
       - name: Compilar (instalador + portátil)
         shell: pwsh
         run: |
-          npx electron-builder --win nsis portable --publish never 2>&1 | Tee-Object -FilePath builder.log
+          # o electron-builder escreve o progresso no stderr: redireciona pelo cmd (o PowerShell trataria cada
+          # linha do stderr como erro e pararia o passo)
+          $ErrorActionPreference = 'Continue'
+          cmd /c "npx electron-builder --win nsis portable --publish never > builder.log 2>&1"
           $code = $LASTEXITCODE
+          Get-Content builder.log
           $exes = @(Get-ChildItem dist -Filter *.exe -File -ErrorAction SilentlyContinue)
           if ($code -ne 0 -or $exes.Count -lt 2) {
             # anotações: a saída do electron-builder e onde foram parar os .exe (se foram)
