@@ -14,13 +14,15 @@ console.log('OK: nome e ID próprios, diferentes do original');
 
 // o electron-builder usa o "build" do package.json se existir, e aí ignora o electron-builder.js
 const pkg = JSON.parse(ler('package.json'));
-assert.ok(!('build' in pkg), 'package.json não pode ter "build": a configuração fica em electron-builder.js');
+assert.ok(!('build' in pkg), 'package.json não pode ter "build": a configuração fica em electron-builder.cjs');
+// com .js o cmd do Windows roda o arquivo no WScript em vez do electron-builder (PATHEXT tem .JS)
+assert.ok(!fs.existsSync(path.join(root, 'electron-builder.js')), 'use electron-builder.cjs, não .js');
 assert.notStrictEqual(pkg.name, 'xerife-teledisco', 'name igual ao original: a pasta de dados seria a mesma');
-const cfg = require('../electron-builder.js');
+const cfg = require('../electron-builder.cjs');
 assert.strictEqual(cfg.appId, marca.appId);
 assert.strictEqual(cfg.productName, marca.nome);
 assert.ok(cfg.nsis.artifactName.startsWith(marca.arquivo + '-') && cfg.portable.artifactName.startsWith(marca.arquivo + '-'));
-console.log('OK: electron-builder.js usa src/marca.js');
+console.log('OK: electron-builder.cjs usa src/marca.js');
 
 // no app empacotado o package.json não tem "build": nenhum código pode ler dali
 for (const f of ['main.js', 'preload.js', ...fs.readdirSync(path.join(root, 'src')).filter((x) => x.endsWith('.js')).map((x) => 'src/' + x)]) {

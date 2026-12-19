@@ -1,5 +1,7 @@
 'use strict';
-// Configuração do electron-builder (antes ficava em "build" no package.json; o nome do arquivo tem que ser electron-builder.js). Nome e IDs vêm de src/marca.js.
+// Configuração do electron-builder (antes ficava em "build" no package.json). O electron-builder acha este arquivo
+// sozinho pelo nome. Tem que ser .cjs e NÃO .js: com .js, o cmd do Windows acha "electron-builder.js" na pasta
+// antes do comando de verdade e o abre no WScript (sai com código 0 sem compilar nada). Nome e IDs vêm de src/marca.js.
 const marca = require('./src/marca');
 
 module.exports = {
