@@ -6,12 +6,15 @@
 # Telegram é de cada um.
 #
 #  - tag v1.2.3 (ou v1.2.3-beta.1): testa, compila e cria a Release (com "-" vira pré-lançamento)
-#  - Actions > Build > Run workflow: só testa e compila; os .exe ficam em "Artifacts" da execução
+#  - push em main ou Actions > Build > Run workflow: só testa e compila; os .exe ficam em "Artifacts"
+#  - erros de compilação viram anotações (::error::), legíveis na página da execução sem abrir o log
 name: Build
 
 on:
   push:
     tags: ['v*']
+    branches: [main]          # em main só testa e compila (sem Release), para pegar erros cedo
+    paths-ignore: ['**.md', 'docs/**']
   workflow_dispatch:
 
 permissions:
@@ -66,7 +69,20 @@ jobs:
           node test/test-login-cache.js
 
       - name: Compilar (instalador + portátil)
-        run: npx electron-builder --win nsis portable --publish never
+        shell: pwsh
+        run: |
+          npx electron-builder --win nsis portable --publish never 2>&1 | Tee-Object -FilePath builder.log
+          $code = $LASTEXITCODE
+          $exes = @(Get-ChildItem dist -Filter *.exe -File -ErrorAction SilentlyContinue)
+          if ($code -ne 0 -or $exes.Count -lt 2) {
+            # anotações: a saída do electron-builder e onde foram parar os .exe (se foram)
+            $fim = (Get-Content builder.log -Tail 40) -join '%0A'
+            $onde = (Get-ChildItem -Path . -Recurse -Filter *.exe -File -Depth 4 -ErrorAction SilentlyContinue |
+              Where-Object { $_.FullName -notmatch 'node_modules' } | ForEach-Object { $_.FullName }) -join '%0A'
+            Write-Output "::error title=electron-builder (saída, código $code, $($exes.Count) exe em dist)::$fim"
+            Write-Output "::error title=.exe encontrados fora de node_modules::$onde"
+            exit 1
+          }
 
       - name: Nomes fixos e SHA-256
         shell: pwsh
