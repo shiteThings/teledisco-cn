@@ -1,63 +1,15 @@
 {
-  "name": "xerife-teledisco",
+  "name": "teledisco-cn",
   "version": "0.10.0",
-  "description": "Xerife TeleDisco - use o Telegram como uma unidade de disco ilimitada no Windows",
+  "description": "TeleDisco CN - versão não oficial do Xerife TeleDisco (Xerife Tech), com interface em chinês, inglês e português",
   "main": "main.js",
-  "author": "Xerife Tech",
-  "license": "MIT",
+  "author": "TeleDisco CN (não oficial), baseado no Xerife TeleDisco de Xerife Tech",
+  "license": "SEE LICENSE IN LICENCA.txt",
   "private": true,
   "scripts": {
     "start": "electron .",
-    "test": "node test/test-envio-cifra.js && node test/test-sync.js && node test/test-pastas.js && node test/test-login-cache.js && node test/test-icones.js && node test/test-drive.js",
+    "test": "node test/test-marca.js && node test/test-idiomas.js && node test/test-chave-api.js && node test/test-envio-cifra.js && node test/test-sync.js && node test/test-pastas.js && node test/test-login-cache.js && node test/test-icones.js && node test/test-drive.js",
     "dist": "node build/limpar-dist.js && electron-builder --win nsis portable && node build/limpar-dist.js"
-  },
-  "build": {
-    "appId": "tech.xerife.teledisco",
-    "productName": "Xerife TeleDisco",
-    "copyright": "Criado por Xerife Tech",
-    "files": [
-      "main.js",
-      "preload.js",
-      "src/**",
-      "renderer/**",
-      "assets/**"
-    ],
-    "extraResources": [
-      {
-        "from": "vendor",
-        "to": "vendor",
-        "filter": [
-          "rclone.exe",
-          "winfsp.msi",
-          "LICENSE*"
-        ]
-      }
-    ],
-    "compression": "maximum",
-    "npmRebuild": false,
-    "directories": {
-      "output": "dist"
-    },
-    "win": {
-      "icon": "assets/icon.ico",
-      "target": [
-        "nsis",
-        "portable"
-      ]
-    },
-    "nsis": {
-      "include": "build/installer.nsh",
-      "oneClick": false,
-      "perMachine": false,
-      "allowToChangeInstallationDirectory": true,
-      "createDesktopShortcut": true,
-      "createStartMenuShortcut": true,
-      "shortcutName": "Xerife TeleDisco",
-      "artifactName": "Xerife-TeleDisco-${version}-instalador.${ext}"
-    },
-    "portable": {
-      "artifactName": "Xerife-TeleDisco-${version}-portatil.${ext}"
-    }
   },
   "dependencies": {
     "big-integer": "^1.6.52",

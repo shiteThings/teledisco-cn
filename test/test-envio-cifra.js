@@ -12,6 +12,7 @@ const { IndexStore } = require('../src/index-store');
 const { DriveServer } = require('../src/webdav');
 const cifra = require('../src/cifra');
 const { mesclarIndices } = require('../src/sync');
+require('../src/i18n').definir('pt-BR'); // as mensagens conferidas abaixo estão em português
 
 const MB = 1024 * 1024;
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));

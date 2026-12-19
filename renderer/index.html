@@ -1,229 +1,260 @@
 <!doctype html>
-<html lang="pt-BR">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Xerife TeleDisco</title>
+<title>TeleDisco</title>
 <link rel="stylesheet" href="style.css">
 </head>
-<body>
+<!-- Textos: data-i18n (texto), data-i18n-html (com <b>), data-i18n-placeholder, data-i18n-alt.
+     As chaves ficam em src/locales/*.js. O corpo fica invisível até o idioma ser aplicado. -->
+<body class="i18n-pendente">
 <aside class="lateral">
   <div class="marca">
     <img src="../assets/icon.png" alt="">
-    <div><b>TeleDisco</b><small>Telegram como HD</small></div>
+    <div><b><span data-i18n="app.nome"></span> <span class="selo" data-i18n="app.naoOficial"></span></b><small data-i18n="app.tagline"></small></div>
   </div>
   <nav>
-    <button class="nav ativo" data-tela="unidade">Unidade</button>
-    <button class="nav" data-tela="sync">Sincronizar</button>
-    <button class="nav" data-tela="opcoes">Opções</button>
-    <button class="nav" data-tela="registro">Registro</button>
+    <button class="nav ativo" data-tela="unidade" data-i18n="nav.unidade"></button>
+    <button class="nav" data-tela="sync" data-i18n="nav.sync"></button>
+    <button class="nav" data-tela="opcoes" data-i18n="nav.opcoes"></button>
+    <button class="nav" data-tela="registro" data-i18n="nav.registro"></button>
   </nav>
   <div class="usuario" id="usuario"></div>
+  <label class="idioma-lateral"><span aria-hidden="true">🌐</span><select id="idiomaLateral" class="sel-idioma" aria-label="Language"></select></label>
   <footer>
-    Criado por <b>Xerife Tech</b><br>
-    <a href="#" id="lnkYt">YouTube @xerifetech</a> · <a href="#" id="lnkTg">Telegram</a>
+    <span data-i18n-html="footer.criadoPorHtml"></span><br>
+    <a href="#" id="lnkOriginal" data-i18n="app.original"></a>
   </footer>
 </aside>
 
 <main>
   <!-- Login: QR Code ou telefone -->
   <section id="telaLogin" class="tela oculto">
-    <h1>Entrar no <span class="neon">Telegram</span></h1>
-    <p class="sub">Depois do login é tudo automático: o canal privado <b>Xerife TeleDisco</b> é criado na sua conta e a unidade é montada.</p>
-    <div class="aviso beta">⚠️ <b>Versão de testes.</b> O TeleDisco ainda está sendo testado: use só com arquivos que você tem cópia em outro lugar. Nada de colocar aqui seus únicos arquivos pessoais ou importantes por enquanto.</div>
-    <p class="erro-inline oculto" id="semChave">Esta cópia do TeleDisco está incompleta (sem a chave do app). Baixe de novo pelo canal Xerife Tech.</p>
+    <h1 data-i18n-html="login.tituloHtml"></h1>
+    <p class="sub" data-i18n-html="login.subHtml"></p>
+    <div class="aviso beta" data-i18n-html="betaHtml"></div>
+    <!-- Chave da API: cada usuário usa a sua (o build público não traz nenhuma) -->
+    <div class="cartao oculto" id="passoApi">
+      <h2 data-i18n="api.titulo"></h2>
+      <p class="dica" data-i18n="api.dica"></p>
+      <ol class="passos">
+        <li data-i18n-html="api.passo1Html"></li>
+        <li data-i18n-html="api.passo2Html"></li>
+        <li data-i18n-html="api.passo3Html"></li>
+      </ol>
+      <div class="acoes"><button class="sec" id="btAbrirApi" data-i18n="api.abrirSite"></button></div>
+      <div class="linha">
+        <label>api_id<input id="apiId" inputmode="numeric" autocomplete="off" spellcheck="false" placeholder="1234567"></label>
+        <label>api_hash<input id="apiHash" autocomplete="off" spellcheck="false" placeholder="0123456789abcdef0123456789abcdef"></label>
+      </div>
+      <p class="dica" data-i18n="api.privacidade"></p>
+      <p class="erro-inline oculto"></p>
+      <div class="acoes">
+        <button class="prim" id="btSalvarApi" data-i18n="api.salvar"></button>
+        <button class="sec oculto" id="btCancelarApi" data-i18n="api.cancelar"></button>
+        <button class="sec oculto" id="btLimparApi" data-i18n="api.usarEmbutida"></button>
+      </div>
+    </div>
     <div class="cartao oculto" id="passoReconectando">
-      <h2>Entrando na sua conta...</h2>
-      <p class="dica" id="dicaReconectando">Usando o login salvo. Não precisa escanear de novo.</p>
+      <h2 data-i18n="login.entrando"></h2>
+      <p class="dica" id="dicaReconectando"></p>
       <div class="barra"><i class="anda"></i></div>
-      <div class="acoes"><button class="sec" id="btOutraConta">Entrar com outra conta</button></div>
+      <div class="acoes"><button class="sec" id="btOutraConta" data-i18n="login.outraConta"></button></div>
     </div>
     <div class="abas" id="abas">
-      <button class="aba ativo" data-aba="qr">QR Code</button>
-      <button class="aba" data-aba="tel">Telefone</button>
+      <button class="aba ativo" data-aba="qr" data-i18n="login.abaQr"></button>
+      <button class="aba" data-aba="tel" data-i18n="login.abaTel"></button>
     </div>
+    <p class="dica api-info oculto" id="apiInfo"><span id="apiInfoTxt"></span> <a href="#" id="lnkTrocarApi" data-i18n="api.trocar"></a></p>
     <div class="cartao qrcartao" id="passoQr">
-      <div class="qrbox"><img id="qrImg" alt="QR Code de login"><div id="qrCarregando" class="qrcarr">Gerando QR Code…</div></div>
+      <div class="qrbox"><img id="qrImg" data-i18n-alt="login.qrAlt" alt=""><div id="qrCarregando" class="qrcarr" data-i18n="login.gerandoQr"></div></div>
       <ol class="passos">
-        <li>Abra o <b>Telegram</b> no celular.</li>
-        <li>Vá em <b>Configurações → Dispositivos → Conectar dispositivo</b>.</li>
-        <li>Aponte a câmera para este QR Code.</li>
+        <li data-i18n-html="login.qr1Html"></li>
+        <li data-i18n-html="login.qr2Html"></li>
+        <li data-i18n="login.qr3"></li>
       </ol>
     </div>
     <div class="cartao oculto" id="passoTel">
-      <h2>Seu número</h2>
-      <label>Seu número do Telegram (com DDD)<input id="tel" placeholder="+55 00 00000-0000" inputmode="tel" autocomplete="off"></label>
+      <h2 data-i18n="login.seuNumero"></h2>
+      <label><span data-i18n="login.numeroLabel"></span><input id="tel" data-i18n-placeholder="login.numeroPlaceholder" inputmode="tel" autocomplete="off"></label>
       <p class="dica" id="telPrevia"></p>
-      <div class="acoes"><button class="prim" id="btCodigo">Enviar código</button></div>
+      <div class="acoes"><button class="prim" id="btCodigo" data-i18n="login.enviarCodigo"></button></div>
     </div>
     <div class="cartao oculto" id="passoCod">
-      <h2>Código</h2>
-      <p class="dica" id="dicaCod">Digite o código que chegou no app do Telegram.</p>
-      <label>Código<input id="cod" inputmode="numeric" maxlength="8" placeholder="12345"></label>
-      <div class="acoes"><button class="prim" id="btEntrar">Entrar</button><button class="sec" id="btVoltarTel">Voltar</button></div>
+      <h2 data-i18n="login.codigo"></h2>
+      <p class="dica" id="dicaCod" data-i18n="login.dicaCodigo"></p>
+      <label><span data-i18n="login.codigo"></span><input id="cod" inputmode="numeric" maxlength="8" placeholder="12345"></label>
+      <div class="acoes"><button class="prim" id="btEntrar" data-i18n="login.entrar"></button><button class="sec" id="btVoltarTel" data-i18n="login.voltar"></button></div>
     </div>
     <div class="cartao oculto" id="passoSenha">
-      <h2>Verificação em duas etapas</h2>
-      <p class="dica">Sua conta tem senha de duas etapas. Digite-a para concluir.</p>
-      <label>Senha da nuvem do Telegram<input id="senha" type="password" autocomplete="off"></label>
-      <div class="acoes"><button class="prim" id="btSenha">Confirmar</button></div>
+      <h2 data-i18n="login.2faTitulo"></h2>
+      <p class="dica" data-i18n="login.2faDica"></p>
+      <label><span data-i18n="login.2faLabel"></span><input id="senha" type="password" autocomplete="off"></label>
+      <div class="acoes"><button class="prim" id="btSenha" data-i18n="login.confirmar"></button></div>
     </div>
   </section>
 
   <!-- Painel -->
   <section id="telaUnidade" class="tela oculto">
-    <div class="aviso beta">⚠️ <b>Versão de testes.</b> O TeleDisco ainda está sendo testado: use só com arquivos que você tem cópia em outro lugar. Nada de colocar aqui seus únicos arquivos pessoais ou importantes por enquanto.</div>
+    <div class="aviso beta" data-i18n-html="betaHtml"></div>
     <div class="disco" id="disco">
       <div class="disco-icone"><img src="../assets/icon.png" alt=""></div>
       <div class="disco-info">
         <h1 id="discoTitulo">TeleDisco</h1>
-        <p id="discoSub" class="sub">Desmontado</p>
+        <p id="discoSub" class="sub" data-i18n="unidade.desmontado"></p>
         <div class="barra"><i style="width:2%"></i></div>
-        <small id="discoUso">∞ livre</small>
+        <small id="discoUso" data-i18n="unidade.livre"></small>
       </div>
       <div class="disco-acoes">
-        <label class="letra">Letra<select id="letra"></select></label>
-        <button class="prim" id="btMontar">Montar unidade</button>
-        <button class="sec oculto" id="btAbrir">Abrir no Explorador</button>
-        <button class="sec oculto" id="btDesmontar">Desmontar</button>
+        <label class="letra"><span data-i18n="unidade.letra"></span><select id="letra"></select></label>
+        <button class="prim" id="btMontar" data-i18n="unidade.montar"></button>
+        <button class="sec oculto" id="btAbrir" data-i18n="unidade.abrir"></button>
+        <button class="sec oculto" id="btDesmontar" data-i18n="unidade.desmontar"></button>
       </div>
     </div>
 
     <div class="grade">
-      <div class="numero"><b id="nArq">0</b><span>arquivos</span></div>
-      <div class="numero"><b id="nPastas">0</b><span>pastas</span></div>
-      <div class="numero"><b id="nUso">0 B</b><span>no Telegram</span></div>
-      <div class="numero"><b id="nModo">—</b><span>modo</span></div>
+      <div class="numero"><b id="nArq">0</b><span data-i18n="stat.arquivos"></span></div>
+      <div class="numero"><b id="nPastas">0</b><span data-i18n="stat.pastas"></span></div>
+      <div class="numero"><b id="nUso">0 B</b><span data-i18n="stat.noTelegram"></span></div>
+      <div class="numero"><b id="nModo">—</b><span data-i18n="stat.modo"></span></div>
     </div>
 
     <div class="cartao">
-      <h2>Transferências</h2>
-      <div id="atividade" class="atividade"><p class="vazio">Nenhuma transferência agora.</p></div>
+      <h2 data-i18n="transf.titulo"></h2>
+      <div id="atividade" class="atividade"></div>
     </div>
     <div class="aviso oculto" id="avisoWinfsp">
-      <span>Falta o componente <b>WinFsp</b>: sem ele a unidade só aceita arquivos de até 50 MB. Ele já vem junto com o TeleDisco, é só instalar (o Windows vai pedir permissão).</span>
-      <button class="prim" id="btWinfsp">Instalar WinFsp</button>
+      <span data-i18n-html="winfsp.avisoHtml"></span>
+      <button class="prim" id="btWinfsp" data-i18n="winfsp.instalar"></button>
     </div>
   </section>
 
   <section id="telaSync" class="tela oculto">
-    <h1>Sincronizar</h1>
-    <p class="sub">Traz para a unidade os arquivos que você já tem no Telegram, organizados em pastas. Nada é reenviado nem ocupa espaço extra.</p>
+    <h1 data-i18n="sync.titulo"></h1>
+    <p class="sub" data-i18n="sync.sub"></p>
     <div class="cartao">
-      <h2>Como fica na unidade</h2>
-      <p class="dica caminho">TeleDisco\Telegram\<b>Nome da conversa</b>\Fotos · Vídeos · Músicas · Documentos · Programas · Compactados · Outros</p>
-      <p class="dica">Apagar um arquivo dessa pasta tira ele só da unidade: a mensagem original continua no Telegram. Figurinhas, GIFs, áudios de voz e vídeos redondos ficam de fora.</p>
-      <div class="sync-status" id="syncStatus">Ainda não sincronizado.</div>
+      <h2 data-i18n="sync.comoFica"></h2>
+      <p class="dica caminho" data-i18n-html="sync.caminhoHtml"></p>
+      <p class="dica" data-i18n="sync.apagarDica"></p>
+      <div class="sync-status" id="syncStatus" data-i18n="sync.naoSincronizado"></div>
       <div class="barra oculto" id="syncBarra"><i class="anda"></i></div>
       <div class="acoes">
-        <button class="prim" id="btSincronizar">Sincronizar agora</button>
+        <button class="prim" id="btSincronizar" data-i18n="sync.agora"></button>
       </div>
-      <h2>Agenda</h2>
-      <label class="chave"><input type="checkbox" id="optSyncAuto"> Sincronizar sozinho</label>
+      <h2 data-i18n="sync.agenda"></h2>
+      <label class="chave"><input type="checkbox" id="optSyncAuto"> <span data-i18n="sync.auto"></span></label>
       <div class="linha" id="agenda">
-        <label>Quando<select id="syncModo"><option value="intervalo">A cada intervalo</option><option value="horario">Todo dia no horário</option></select></label>
-        <label id="lblIntervalo">Intervalo<select id="syncIntervalo">
-          <option value="5">5 minutos</option><option value="15">15 minutos</option><option value="30">30 minutos</option><option value="60">1 hora</option>
-          <option value="120">2 horas</option><option value="360">6 horas</option><option value="720">12 horas</option><option value="1440">1 vez por dia</option>
+        <label><span data-i18n="sync.quando"></span><select id="syncModo"><option value="intervalo" data-i18n="sync.modoIntervalo"></option><option value="horario" data-i18n="sync.modoHorario"></option></select></label>
+        <label id="lblIntervalo"><span data-i18n="sync.intervalo"></span><select id="syncIntervalo">
+          <option value="5"></option><option value="15"></option><option value="30"></option><option value="60"></option>
+          <option value="120"></option><option value="360"></option><option value="720"></option><option value="1440"></option>
         </select></label>
-        <label id="lblHorario" class="oculto">Horário<input type="time" id="syncHorario" value="03:00"></label>
+        <label id="lblHorario" class="oculto"><span data-i18n="sync.horario"></span><input type="time" id="syncHorario" value="03:00"></label>
       </div>
-      <div class="acoes"><button class="sec" id="btSalvarAgenda">Salvar agenda</button></div>
+      <div class="acoes"><button class="sec" id="btSalvarAgenda" data-i18n="sync.salvarAgenda"></button></div>
       <p class="dica" id="syncProxima"></p>
     </div>
     <div class="cartao">
-      <h2>Pastas = canais privados</h2>
-      <p class="dica">Cada pasta que você cria na unidade (fora da pasta Telegram) vira um <b>canal privado</b> com o mesmo nome, e os arquivos dela ficam guardados lá. E cada canal privado que você criar no Telegram, até pelo celular, vira uma pasta aqui. O que você enviar no canal aparece na pasta, e o que apagar no canal some da pasta. Renomear a pasta renomeia o canal.</p>
-      <p class="dica">Apagar a pasta inteira só tira ela da unidade: o canal continua no Telegram, com tudo, e você traz de volta aqui.</p>
-      <div class="convs" id="listaPastas"><p class="vazio">Nenhuma pasta ainda. Crie uma pasta na unidade ou um canal privado no Telegram.</p></div>
+      <h2 data-i18n="sync.pastasTitulo"></h2>
+      <p class="dica" data-i18n-html="sync.pastasDicaHtml"></p>
+      <p class="dica" data-i18n="sync.pastasDica2"></p>
+      <div class="convs" id="listaPastas"></div>
     </div>
     <div class="cartao">
-      <h2>Conversas para sincronizar</h2>
-      <p class="dica">Marque de onde trazer os arquivos (vão para a pasta Telegram). Seus canais privados não aparecem aqui porque já viram pastas.</p>
+      <h2 data-i18n="sync.convTitulo"></h2>
+      <p class="dica" data-i18n="sync.convDica"></p>
       <div class="linha">
-        <input id="filtroConv" placeholder="Procurar conversa..." spellcheck="false">
-        <button class="sec" id="btMarcarMeus">Só os meus</button>
-        <button class="sec" id="btDesmarcar">Desmarcar todos</button>
+        <input id="filtroConv" data-i18n-placeholder="sync.procurar" spellcheck="false">
+        <button class="sec" id="btMarcarMeus" data-i18n="sync.soMeus"></button>
+        <button class="sec" id="btDesmarcar" data-i18n="sync.desmarcar"></button>
       </div>
-      <div class="convs" id="listaConv"><p class="vazio">Abra esta aba conectado para carregar suas conversas.</p></div>
-      <div class="acoes"><button class="sec" id="btSalvarConv">Salvar escolha</button></div>
+      <div class="convs" id="listaConv"><p class="vazio" data-i18n="sync.abraConectado"></p></div>
+      <div class="acoes"><button class="sec" id="btSalvarConv" data-i18n="sync.salvarEscolha"></button></div>
     </div>
     <div class="cartao">
-      <h2>Outros computadores</h2>
-      <p class="dica">Instale o TeleDisco no outro computador e entre com a <b>mesma conta</b>. A unidade aparece igual, com as mesmas pastas e arquivos. O que você muda em um computador aparece no outro em cerca de 1 minuto.</p>
-      <div class="acoes"><button class="sec" id="btBuscar">Buscar mudanças agora</button></div>
+      <h2 data-i18n="sync.outrosTitulo"></h2>
+      <p class="dica" data-i18n-html="sync.outrosDicaHtml"></p>
+      <div class="acoes"><button class="sec" id="btBuscar" data-i18n="sync.buscar"></button></div>
     </div>
   </section>
 
   <section id="telaOpcoes" class="tela oculto">
-    <h1>Opções</h1>
+    <h1 data-i18n="opc.titulo"></h1>
     <div class="cartao">
-      <label class="chave"><input type="checkbox" id="optAutoMount"> Montar a unidade automaticamente ao abrir</label>
-      <label class="chave"><input type="checkbox" id="optAutoStart"> Iniciar com o Windows (minimizado na bandeja)</label>
-      <h2>Como a cópia vai para o Telegram</h2>
-      <label class="chave opcao"><input type="radio" name="modoEnvio" value="direto"><span><b>Envio direto (recomendado)</b><br><small>O arquivo vai direto para o Telegram enquanto você copia. Nada é guardado no disco C:. A janela de cópia do Windows anda no ritmo real do envio, então pode demorar mais.</small></span></label>
-      <label class="chave opcao"><input type="radio" name="modoEnvio" value="cache"><span><b>Com cache no disco</b><br><small>A cópia termina rápido e o envio continua em segundo plano. Também deixa editar arquivos direto na unidade (Word, Excel). Ocupa espaço na pasta do cache.</small></span></label>
-      <label id="lblCache" class="oculto">Tamanho máximo do cache de envio (GB)<input id="optCache" type="number" min="1" max="500"></label>
-      <h2>Cache de carregamento (ícones e miniaturas)</h2>
-      <p class="dica">Guarda só o começo de cada arquivo (o que o Windows usa para miniaturas e informações), para as pastas abrirem rápido. Escolha quanto espaço ele pode usar.</p>
-      <label>Tamanho máximo<select id="optPrevias">
-        <option value="0">Desligado (não guarda nada)</option><option value="256">256 MB</option><option value="512">512 MB</option><option value="1024">1 GB</option>
+      <h2 data-i18n="idioma.titulo"></h2>
+      <label><select id="idiomaOpcoes" class="sel-idioma"></select></label>
+      <p class="dica" data-i18n="idioma.dica"></p>
+    </div>
+    <div class="cartao">
+      <label class="chave"><input type="checkbox" id="optAutoMount"> <span data-i18n="opc.autoMount"></span></label>
+      <label class="chave"><input type="checkbox" id="optAutoStart"> <span data-i18n="opc.autoStart"></span></label>
+      <h2 data-i18n="opc.envioTitulo"></h2>
+      <label class="chave opcao"><input type="radio" name="modoEnvio" value="direto"><span><b data-i18n="opc.diretoTitulo"></b><br><small data-i18n="opc.diretoDica"></small></span></label>
+      <label class="chave opcao"><input type="radio" name="modoEnvio" value="cache"><span><b data-i18n="opc.cacheTitulo"></b><br><small data-i18n="opc.cacheDica"></small></span></label>
+      <label id="lblCache" class="oculto"><span data-i18n="opc.cacheTamanho"></span><input id="optCache" type="number" min="1" max="500"></label>
+      <h2 data-i18n="opc.previasTitulo"></h2>
+      <p class="dica" data-i18n="opc.previasDica"></p>
+      <label><span data-i18n="opc.tamanhoMax"></span><select id="optPrevias">
+        <option value="0" data-i18n="opc.previasOff"></option><option value="256">256 MB</option><option value="512">512 MB</option><option value="1024">1 GB</option>
         <option value="2048">2 GB</option><option value="5120">5 GB</option><option value="10240">10 GB</option>
       </select></label>
       <p class="dica" id="infoPrevias"></p>
-      <h2>Pasta do cache</h2>
-      <p class="dica">Para não ocupar o disco C:, coloque o cache em outro disco (ex.: D:).</p>
+      <h2 data-i18n="opc.pastaCacheTitulo"></h2>
+      <p class="dica" data-i18n="opc.pastaCacheDica"></p>
       <p class="dica caminho" id="infoPastaCache"></p>
-      <div class="acoes"><button class="sec" id="btPastaCache">Escolher outra pasta...</button><button class="sec" id="btPastaPadrao">Usar a pasta padrão</button></div>
-      <h2>Ícones e miniaturas</h2>
-      <label class="chave"><input type="checkbox" id="optMiniaturas"> Pré-carregar ícones e miniaturas de toda a unidade em segundo plano</label>
-      <p class="dica">Prepara aos poucos, sem atrapalhar, os ícones de programas e as miniaturas de fotos, vídeos, PDF, livros e documentos. O Windows guarda tudo, então as pastas já abrem com os ícones prontos — até depois de reiniciar. A pasta que você abre passa na frente.</p>
+      <div class="acoes"><button class="sec" id="btPastaCache" data-i18n="opc.escolherPasta"></button><button class="sec" id="btPastaPadrao" data-i18n="opc.pastaPadrao"></button></div>
+      <h2 data-i18n="opc.miniTitulo"></h2>
+      <label class="chave"><input type="checkbox" id="optMiniaturas"> <span data-i18n="opc.miniLabel"></span></label>
+      <p class="dica" data-i18n="opc.miniDica"></p>
       <p class="dica" id="infoMiniaturas"></p>
-      <div class="acoes"><button class="prim" id="btSalvarOpc">Salvar</button><button class="sec" id="btLimparPrevias">Limpar cache de carregamento</button></div>
+      <div class="acoes"><button class="prim" id="btSalvarOpc" data-i18n="opc.salvar"></button><button class="sec" id="btLimparPrevias" data-i18n="opc.limparPrevias"></button></div>
     </div>
     <div class="cartao">
-      <h2>Criptografia dos arquivos (opcional)</h2>
-      <p class="dica">Vem desligada. Ligando, cada arquivo que você enviar é <b>cifrado aqui no seu computador</b> (AES-256) antes de ir para o Telegram. Lá fica só um arquivo embaralhado com nome aleatório: <b>ninguém consegue abrir</b>, nem o próprio Telegram, nem quem entrar na sua conta. Só abre pelo TeleDisco, com a sua conta e a sua senha de criptografia.</p>
-      <div class="aviso">Se você esquecer essa senha, os arquivos cifrados não podem ser recuperados por ninguém. E eles não abrem pelo app do Telegram no celular, só pelo TeleDisco. Os arquivos que já estão na unidade não mudam: vale para os próximos envios.</div>
+      <h2 data-i18n="cifra.titulo"></h2>
+      <p class="dica" data-i18n-html="cifra.dicaHtml"></p>
+      <div class="aviso" data-i18n="cifra.aviso"></div>
       <p class="dica" id="cifraStatus"></p>
       <div id="cifraNova" class="oculto">
         <div class="linha">
-          <label>Crie uma senha (mínimo 6 caracteres)<input type="password" id="cifraSenha1" autocomplete="new-password"></label>
-          <label>Repita a senha<input type="password" id="cifraSenha2" autocomplete="new-password"></label>
+          <label><span data-i18n="cifra.crieSenha"></span><input type="password" id="cifraSenha1" autocomplete="new-password"></label>
+          <label><span data-i18n="cifra.repita"></span><input type="password" id="cifraSenha2" autocomplete="new-password"></label>
         </div>
-        <div class="acoes"><button class="prim" id="btCifraLigar">Ligar criptografia</button></div>
+        <div class="acoes"><button class="prim" id="btCifraLigar" data-i18n="cifra.ligar"></button></div>
       </div>
       <div id="cifraDesbloq" class="oculto">
-        <div class="linha"><label>Senha de criptografia<input type="password" id="cifraSenhaDesbloq" autocomplete="off"></label></div>
-        <div class="acoes"><button class="prim" id="btCifraDesbloq">Desbloquear neste computador</button></div>
+        <div class="linha"><label><span data-i18n="cifra.senhaLabel"></span><input type="password" id="cifraSenhaDesbloq" autocomplete="off"></label></div>
+        <div class="acoes"><button class="prim" id="btCifraDesbloq" data-i18n="cifra.desbloquear"></button></div>
       </div>
       <div id="cifraAtiva" class="oculto">
-        <label class="chave"><input type="checkbox" id="optCifrar"> Cifrar os próximos arquivos enviados</label>
+        <label class="chave"><input type="checkbox" id="optCifrar"> <span data-i18n="cifra.cifrarProximos"></span></label>
         <details>
-          <summary>Trocar a senha</summary>
+          <summary data-i18n="cifra.trocarSumario"></summary>
           <div class="linha">
-            <label>Senha atual<input type="password" id="cifraAtual" autocomplete="off"></label>
-            <label>Nova senha<input type="password" id="cifraNova1" autocomplete="new-password"></label>
-            <label>Repita a nova<input type="password" id="cifraNova2" autocomplete="new-password"></label>
+            <label><span data-i18n="cifra.atual"></span><input type="password" id="cifraAtual" autocomplete="off"></label>
+            <label><span data-i18n="cifra.nova"></span><input type="password" id="cifraNova1" autocomplete="new-password"></label>
+            <label><span data-i18n="cifra.repitaNova"></span><input type="password" id="cifraNova2" autocomplete="new-password"></label>
           </div>
-          <div class="acoes"><button class="sec" id="btCifraTrocar">Trocar senha</button></div>
+          <div class="acoes"><button class="sec" id="btCifraTrocar" data-i18n="cifra.trocarBt"></button></div>
         </details>
       </div>
     </div>
     <div class="cartao">
-      <h2>Conta e dados</h2>
-      <p class="dica">Os arquivos ficam no canal privado <b id="nomeCanal">Xerife TeleDisco</b>. O índice (nomes e pastas) é salvo também no canal, fixado.</p>
+      <h2 data-i18n="conta.titulo"></h2>
+      <p class="dica"><span data-i18n="conta.dica1"></span><b id="nomeCanal">Xerife TeleDisco</b><span data-i18n="conta.dica2"></span></p>
+      <p class="dica" id="contaApi"></p>
       <div class="acoes">
-        <button class="sec" id="btBackup">Salvar índice no Telegram agora</button>
-        <button class="sec" id="btDados">Abrir pasta de dados</button>
-        <button class="perigo" id="btSair">Sair da conta</button>
+        <button class="sec" id="btBackup" data-i18n="conta.backup"></button>
+        <button class="sec" id="btDados" data-i18n="conta.dados"></button>
+        <button class="perigo" id="btSair" data-i18n="conta.sair"></button>
       </div>
     </div>
   </section>
 
   <section id="telaRegistro" class="tela oculto">
-    <h1>Registro</h1>
+    <h1 data-i18n="registro.titulo"></h1>
     <pre id="log" class="log"></pre>
   </section>
 

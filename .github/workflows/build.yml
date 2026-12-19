@@ -1,0 +1,141 @@
+# Compila o TeleDisco CN (versão não oficial do Xerife TeleDisco, de Xerife Tech) no Windows e publica
+# na página de Releases.
+#
+# O build público NÃO leva chave da API do Telegram: na 1ª vez cada usuário cola o próprio api_id/api_hash
+# (my.telegram.org), guardado cifrado no PC dele. Assim nenhuma chave vaza pelo .exe e o limite de uso do
+# Telegram é de cada um.
+#
+#  - tag v1.2.3 (ou v1.2.3-beta.1): testa, compila e cria a Release (com "-" vira pré-lançamento)
+#  - Actions > Build > Run workflow: só testa e compila; os .exe ficam em "Artifacts" da execução
+name: Build
+
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: build-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: windows-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Versão a partir da tag
+        if: startsWith(github.ref, 'refs/tags/v')
+        shell: pwsh
+        env:
+          TAG: ${{ github.ref_name }}
+        run: |
+          if ($env:TAG -notmatch '^v(\d+\.\d+\.\d+(-[0-9A-Za-z.-]+)?)$') { throw "Tag inválida: $env:TAG (use v1.2.3 ou v1.2.3-beta.1)" }
+          npm version $Matches[1] --no-git-tag-version --allow-same-version
+
+      - name: Conferir que o build não leva chave da API
+        shell: pwsh
+        run: |
+          if (Test-Path src/chave-api.dat) { throw 'src/chave-api.dat está no repositório: o build público não pode levar chave. Apague o arquivo do git.' }
+
+      - run: npm ci
+
+      - name: Baixar rclone e WinFsp (versão fixa, SHA-256 conferido)
+        shell: pwsh
+        run: ./build/baixar-vendor.ps1
+
+      - name: Testes
+        run: |
+          node test/test-marca.js
+          node test/test-idiomas.js
+          node test/test-chave-api.js
+          node test/test-envio-cifra.js
+          node test/test-sync.js
+          node test/test-pastas.js
+          node test/test-login-cache.js
+
+      - name: Compilar (instalador + portátil)
+        run: npx electron-builder --win nsis portable --publish never
+
+      - name: Nomes fixos e SHA-256
+        shell: pwsh
+        run: |
+          $v = (Get-Content package.json -Raw | ConvertFrom-Json).version
+          New-Item -ItemType Directory -Force release | Out-Null
+          # nomes fixos: .../releases/latest/download/TeleDisco-CN-Setup.exe sempre aponta para a mais nova
+          Copy-Item "dist/TeleDisco-CN-$v-setup.exe" release/TeleDisco-CN-Setup.exe
+          Copy-Item "dist/TeleDisco-CN-$v-portable.exe" release/TeleDisco-CN-Portable.exe
+          Get-ChildItem release -Filter *.exe | ForEach-Object {
+            "$((Get-FileHash -Algorithm SHA256 $_.FullName).Hash.ToLower())  $($_.Name)"
+          } | Set-Content -Encoding ascii release/SHA256SUMS.txt
+          Get-Content release/SHA256SUMS.txt
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: teledisco-cn-windows
+          path: release/
+          if-no-files-found: error
+          retention-days: 14
+
+  release:
+    needs: build
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: teledisco-cn-windows
+          path: release
+
+      - name: Criar ou atualizar a Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
+          REPO: ${{ github.repository }}
+        run: |
+          {
+            echo "## TeleDisco CN ${TAG} (beta)"
+            echo
+            echo "> [!IMPORTANT]"
+            echo "> **Unofficial** modified version of [Xerife TeleDisco](https://github.com/XerifeTech-code/xerife-teledisco), created by **Xerife Tech** · 基于 Xerife Tech 开发的 Xerife TeleDisco 修改的**非官方**版本 · Versão **não oficial**, baseada no Xerife TeleDisco criado por Xerife Tech."
+            echo ">"
+            echo "> Adds a Chinese / English / Portuguese interface and uses your own Telegram API key. It finds the same storage channel as the original, so existing files show up. · 增加中文/英文/葡萄牙语界面，使用你自己的 Telegram API 密钥；与原版使用同一个存储频道，已有文件会直接显示。"
+            echo
+            echo "> [!WARNING]"
+            echo "> Beta: only store files you have a copy of elsewhere. · 测试版：只存放在别处有备份的文件。 · Versão de testes: use só com arquivos que você tem cópia em outro lugar."
+            echo
+            echo "**Downloads**"
+            echo "- \`TeleDisco-CN-Setup.exe\` — installer (also installs WinFsp) · 安装版（同时安装 WinFsp）"
+            echo "- \`TeleDisco-CN-Portable.exe\` — portable · 便携版"
+            echo
+            echo "**First run / 首次使用 / Primeiro uso:** this build has no Telegram API key. Get your own free \`api_id\`/\`api_hash\` at https://my.telegram.org (API development tools) and paste them in the app. · 本版本不含 Telegram API 密钥，请在 https://my.telegram.org 免费申请自己的 \`api_id\`/\`api_hash\` 并填入程序。"
+            echo
+            echo "Unsigned: if Windows shows \"Windows protected your PC\", click **More info → Run anyway**. · 未签名：如果出现\"Windows 已保护你的电脑\"，点击 **更多信息 → 仍要运行**。"
+            echo
+            echo "**SHA-256**"
+            echo '```'
+            cat release/SHA256SUMS.txt
+            echo '```'
+          } > notes.md
+          pre=""
+          case "$TAG" in *-*) pre="--prerelease" ;; esac
+          if gh release view "$TAG" --repo "$REPO" > /dev/null 2>&1; then
+            gh release upload "$TAG" release/* --repo "$REPO" --clobber
+            gh release edit "$TAG" --repo "$REPO" --notes-file notes.md
+          else
+            gh release create "$TAG" release/* --repo "$REPO" --title "TeleDisco CN ${TAG} (beta, unofficial)" --notes-file notes.md $pre --verify-tag
+          fi

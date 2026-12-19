@@ -1,3 +1,34 @@
+# TeleDisco CN（非官方版本 · Unofficial edition）
+
+> [!IMPORTANT]
+> 这是 [Xerife TeleDisco](https://github.com/XerifeTech-code/xerife-teledisco) 的**非官方修改版**，原作者是 **Xerife Tech**。本仓库与原作者及 Telegram 均无关联，问题请在本仓库反馈，不要打扰原作者。
+>
+> This is an **unofficial modified version** of [Xerife TeleDisco](https://github.com/XerifeTech-code/xerife-teledisco) by **Xerife Tech**. It is not affiliated with the original author or with Telegram. Please report issues here, not to the original author.
+
+**与原版的区别 / Changes from the original**
+
+- 界面支持简体中文、English、Português，首次启动按 Windows 语言自动选择，可在侧边栏或"设置"中切换。
+  Interface in Chinese, English and Portuguese, picked from the Windows language on first launch and switchable at any time.
+- 不内置 Telegram API 密钥：首次启动时填入你自己在 [my.telegram.org](https://my.telegram.org) 免费申请的 `api_id` / `api_hash`（加密保存在本机）。
+  No built-in Telegram API key: on first launch you enter your own free `api_id` / `api_hash` from my.telegram.org (stored encrypted on your PC).
+- 非巴西手机号必须带国家区号（如 `+86`），避免验证码发错国家。
+  Non-Brazilian phone numbers must include the country code.
+- 由 GitHub Actions 自动编译发布，rclone / WinFsp 固定版本并校验 SHA-256。
+  Built and released by GitHub Actions; rclone / WinFsp are pinned and SHA-256 checked.
+- 独立的程序名和 ID，可与官方版同时安装；存储频道与原版相同，已有文件会直接显示。
+  Own name and app ID, so it can be installed next to the official version; it uses the same storage channel, so existing files show up.
+
+**下载 / Download:** 见本仓库的 Releases 页面（`TeleDisco-CN-Setup.exe` 安装版，`TeleDisco-CN-Portable.exe` 便携版）。See this repository's Releases page.
+
+**发布新版本 / Releasing:** `git tag v0.11.0 && git push origin v0.11.0`，Actions 会自动编译并发布。
+
+**许可 / License:** 沿用原作者的 [LICENCA.txt](LICENCA.txt)：免费、不得出售。Same license as the original: free, not for sale.
+
+以下为原项目说明（葡萄牙语）。下载链接、密钥说明等内容指向原版，不适用于本版本。
+The original documentation (Portuguese) follows; its download links and key instructions refer to the original version.
+
+---
+
 <p align="center">
   <img src="assets/icon.png" width="128" alt="Logo do Xerife TeleDisco">
 </p>

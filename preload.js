@@ -5,11 +5,16 @@ const call = (ch) => (...a) => ipcRenderer.invoke(ch, ...a);
 
 contextBridge.exposeInMainWorld('api', {
   estado: call('estado'),
+  i18n: call('i18n'),
+  definirIdioma: call('definirIdioma'),
+  aoMudarIdioma: (fn) => ipcRenderer.on('idioma', (_e, info) => fn(info)),
   enviarCodigo: call('enviarCodigo'),
   entrar: call('entrar'),
   senha: call('senha'),
   qrIniciar: call('qrIniciar'),
   qrCancelar: call('qrCancelar'),
+  definirApi: call('definirApi'),
+  limparApi: call('limparApi'),
   pararReconexao: call('pararReconexao'),
   limparPrevias: call('limparPrevias'),
   aoErro: (fn) => ipcRenderer.on('erro', (_e, m) => fn(m)),

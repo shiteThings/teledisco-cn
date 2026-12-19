@@ -11,7 +11,7 @@ a:hover { text-decoration: underline; }
 
 .lateral { width: clamp(190px, 20vw, 250px); background: var(--painel); border-right: 1px solid var(--borda); display: flex; flex-direction: column; padding: 18px 14px; gap: 18px; }
 .marca { display: flex; gap: 10px; align-items: center; }
-.marca img { width: 42px; height: 42px; filter: drop-shadow(0 0 8px #22e1ff66); }
+.marca img { width: 42px; height: 42px; filter: drop-shadow(0 0 8px #ffb84d55); }
 .marca b { display: block; font-size: 18px; letter-spacing: .3px; }
 .marca small { color: var(--suave); }
 nav { display: flex; flex-direction: column; gap: 4px; }
@@ -122,3 +122,12 @@ details summary { cursor: pointer; color: var(--ciano); font-size: 13px; margin-
 #avisoWinfsp span { flex: 1 1 320px; }
 #listaPastas .conv { cursor: default; }
 #listaPastas button { padding: 6px 12px; font-size: 12px; }
+
+/* ---------- idiomas ---------- */
+body.i18n-pendente { visibility: hidden; } /* evita piscar textos vazios antes do idioma carregar */
+html:lang(zh-CN), html:lang(zh-CN) body { font-family: "Segoe UI", "Microsoft YaHei UI", "Microsoft YaHei", system-ui, sans-serif; }
+.idioma-lateral { flex-direction: row; align-items: center; gap: 8px; font-size: 12px; }
+.idioma-lateral select { flex: 1; min-width: 0; padding: 6px 8px; font-size: 12px; border-radius: 7px; }
+#idiomaOpcoes { max-width: 320px; }
+.api-info { margin: -6px 0 0; font-size: 12px; }
+.selo { font-size: 10px; font-weight: 600; color: var(--amarelo); border: 1px solid #ffd34d66; border-radius: 6px; padding: 1px 5px; vertical-align: middle; letter-spacing: 0; }
