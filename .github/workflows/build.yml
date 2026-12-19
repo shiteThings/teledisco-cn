@@ -71,15 +71,28 @@ jobs:
       - name: Nomes fixos e SHA-256
         shell: pwsh
         run: |
-          $v = (Get-Content package.json -Raw | ConvertFrom-Json).version
-          New-Item -ItemType Directory -Force release | Out-Null
-          # nomes fixos: .../releases/latest/download/TeleDisco-CN-Setup.exe sempre aponta para a mais nova
-          Copy-Item "dist/TeleDisco-CN-$v-setup.exe" release/TeleDisco-CN-Setup.exe
-          Copy-Item "dist/TeleDisco-CN-$v-portable.exe" release/TeleDisco-CN-Portable.exe
-          Get-ChildItem release -Filter *.exe | ForEach-Object {
-            "$((Get-FileHash -Algorithm SHA256 $_.FullName).Hash.ToLower())  $($_.Name)"
-          } | Set-Content -Encoding ascii release/SHA256SUMS.txt
-          Get-Content release/SHA256SUMS.txt
+          # erros viram anotação (::error::), que dá para ler na página da execução sem abrir o log
+          try {
+            $arqs = @(Get-ChildItem dist -File)
+            $arqs | ForEach-Object { Write-Host "dist: $($_.Name) ($($_.Length) bytes)" }
+            New-Item -ItemType Directory -Force release | Out-Null
+            # nomes fixos: .../releases/latest/download/TeleDisco-CN-Setup.exe sempre aponta para a mais nova
+            foreach ($par in @(@('setup', 'Setup'), @('portable', 'Portable'))) {
+              $f = @($arqs | Where-Object { $_.Name -like "TeleDisco-CN-*-$($par[0]).exe" })
+              if ($f.Count -ne 1) { throw "esperava 1 arquivo TeleDisco-CN-*-$($par[0]).exe em dist, achei $($f.Count). dist tem: $($arqs.Name -join ', ')" }
+              Copy-Item -LiteralPath $f[0].FullName -Destination "release/TeleDisco-CN-$($par[1]).exe"
+            }
+            $linhas = Get-ChildItem release -Filter *.exe | ForEach-Object {
+              "$((Get-FileHash -Algorithm SHA256 -LiteralPath $_.FullName).Hash.ToLower())  $($_.Name)"
+            }
+            [IO.File]::WriteAllLines((Join-Path $PWD 'release/SHA256SUMS.txt'), [string[]]$linhas)
+            Get-Content release/SHA256SUMS.txt
+          } catch {
+            $onde = ($_.InvocationInfo.PositionMessage -replace '\r?\n', ' ')
+            Write-Output "::error title=Nomes fixos e SHA-256::$($_.Exception.Message) | $onde"
+            exit 1
+          }
+          exit 0
 
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:

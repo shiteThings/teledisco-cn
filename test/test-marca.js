@@ -30,7 +30,7 @@ console.log('OK: nenhum código lê "build" do package.json');
 
 // a Release usa os mesmos nomes que o electron-builder gera
 const wf = ler('.github/workflows/build.yml');
-for (const s of [`dist/${marca.arquivo}-$v-setup.exe`, `dist/${marca.arquivo}-$v-portable.exe`]) assert.ok(wf.includes(s), `build.yml não usa ${s}`);
+for (const s of [`"${marca.arquivo}-*-$($par[0]).exe"`, `@('setup', 'Setup')`, `@('portable', 'Portable')`]) assert.ok(wf.includes(s), `build.yml não usa ${s}`);
 console.log('OK: o workflow usa os nomes dos instaladores');
 
 // formato de dados igual ao original (mesmo canal do Telegram nas duas versões)
